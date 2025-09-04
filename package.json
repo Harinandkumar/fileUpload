@@ -1,0 +1,17 @@
+{
+  "name": "file-upload-app-popup",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "archiver": "^5.3.2",
+    "dotenv": "^17.2.2",
+    "express": "^4.19.2",
+    "mongodb": "^6.3.0",
+    "mongoose": "^8.0.3",
+    "multer": "1.4.5-lts.1",
+    "xlsx": "^0.18.5"
+  }
+}

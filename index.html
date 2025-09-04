@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Code File Upload</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+    }
+    h2 { margin-bottom: 20px; color: #333; }
+    label { display: block; text-align: left; margin-bottom: 6px; font-weight: bold; }
+    input, select {
+      width: 100%; padding: 10px; margin-bottom: 15px;
+      border-radius: 8px; border: 1px solid #ccc; font-size: 14px;
+    }
+    input:focus, select:focus {
+      border-color: #2575fc; outline: none; box-shadow: 0 0 6px rgba(37,117,252,0.3);
+    }
+    button {
+      background: #2575fc; color: #fff; border: none;
+      padding: 12px; border-radius: 8px; width: 100%;
+      font-size: 16px; font-weight: bold; cursor: pointer;
+    }
+    button:hover { background: #1a5bd9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📂 Code File Upload</h2>
+    <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
+      <label>Name:</label>
+      <input type="text" name="name" required />
+
+      <label>Roll No:</label>
+      <input type="text" id="rollno" name="rollno" required />
+
+      <label>Batch:</label>
+      <select name="batch" required>
+        <option value="">-- Select Batch --</option>
+        <option value="2023">2023</option>
+        <option value="2024">2024</option>
+        <option value="2025">2025</option>
+      </select>
+
+      <label>Upload Code File:</label>
+      <input type="file" name="codefile" accept=".c,.cpp,.cc,.cxx" required />
+      <small style="color: #666; font-size: 12px;">Only C/C++ files allowed (.c, .cpp, .cc, .cxx)</small>
+
+      <button type="submit">🚀 Submit</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById("uploadForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const rollno = document.getElementById("rollno").value.trim();
+      const fileInput = document.querySelector('input[name="codefile"]');
+      
+      if (!rollno) {
+        alert("Enter roll number");
+        return;
+      }
+      
+      // Validate file type
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const allowedTypes = ['.c', '.cpp', '.cc', '.cxx'];
+        const fileName = file.name.toLowerCase();
+        const isValidType = allowedTypes.some(type => fileName.endsWith(type));
+        
+        if (!isValidType) {
+          alert("❌ Only C/C++ files are allowed (.c, .cpp, .cc, .cxx)");
+          return;
+        }
+        
+        // Check file size (5MB limit)
+        if (file.size > 5 * 1024 * 1024) {
+          alert("❌ File size must be less than 5MB");
+          return;
+        }
+      }
+      
+      try {
+        const res = await fetch(`/check-file?rollno=${encodeURIComponent(rollno)}`);
+        const data = await res.json();
+        if (data.exists) {
+          const yes = confirm("⚠️ Submission already exists for this roll no. Do you want to replace it?");
+          if (!yes) {
+            alert("❌ Upload cancelled.");
+            return;
+          }
+        }
+        this.submit();
+      } catch (err) {
+        alert("Error checking duplicate. Try again.");
+      }
+    });
+    
+    // File input change handler
+    document.querySelector('input[name="codefile"]').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const allowedTypes = ['.c', '.cpp', '.cc', '.cxx'];
+        const fileName = file.name.toLowerCase();
+        const isValidType = allowedTypes.some(type => fileName.endsWith(type));
+        
+        if (!isValidType) {
+          alert("❌ Only C/C++ files are allowed (.c, .cpp, .cc, .cxx)");
+          e.target.value = '';
+          return;
+        }
+        
+        if (file.size > 5 * 1024 * 1024) {
+          alert("❌ File size must be less than 5MB");
+          e.target.value = '';
+          return;
+        }
+        
+        // Show file info
+        const fileInfo = document.createElement('div');
+        fileInfo.style.cssText = 'margin-top: 5px; padding: 8px; background: #e8f4fd; border-radius: 4px; font-size: 12px;';
+        fileInfo.innerHTML = `📄 ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+        
+        // Remove previous file info
+        const prevInfo = document.querySelector('.file-info');
+        if (prevInfo) prevInfo.remove();
+        
+        fileInfo.className = 'file-info';
+        e.target.parentNode.appendChild(fileInfo);
+      }
+    });
+  </script>
+</body>
+</html>
